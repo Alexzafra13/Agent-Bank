@@ -1,12 +1,27 @@
 {
   "banco": "CaixaBank",
   "fecha": "2026-12",
-  "completa": false,
+  "completa": true,
   "pasos": [
     {
       "imagen": "1.jpg",
-      "texto": "En <b>Inicio</b>, en el apartado <b>Cuentas</b>, pulsa sobre el nombre de la cuenta (<b>Cuenta *…</b>).",
-      "zona": [4, 40.5, 60, 7.5]
+      "texto": "En <b>Inicio</b>, junto al título <b>Cuentas</b>, pulsa <b>«Ver todas»</b>.",
+      "zona": [76.5, 33.6, 22, 4.6]
+    },
+    {
+      "imagen": "2.jpg",
+      "texto": "En <b>Mis cuentas</b>, pulsa la cuenta donde quiere domiciliar la cuota (<b>Cuenta *…</b>).",
+      "zona": [3.5, 17.6, 93, 10.8]
+    },
+    {
+      "imagen": "3.jpg",
+      "texto": "Dentro de la cuenta, pulsa el primer botón bajo el saldo: <b>«Datos de cuenta»</b>.",
+      "zona": [5, 29, 20, 12.2]
+    },
+    {
+      "imagen": "4.jpg",
+      "texto": "En <b>Datos de la cuenta</b> aparece el <b>Número de cuenta (IBAN)</b>. El icono de la derecha lo copia. Comprobadlo en la pestaña «Comprobar IBAN».",
+      "zona": [3, 34, 93, 5.8]
     }
   ]
 }

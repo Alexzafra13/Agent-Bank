@@ -186,11 +186,11 @@
    fuente: enlace a la ayuda oficial o nota de quién lo comprobó y cuándo
    ========================================================= */
 const BANKS = [
- {n:"CaixaBank", color:"#0a7bb8", layout:"visible", estado:"oficial",
-  fuente:"https://www.caixabank.es/particular/atencioclient/faqs/accesolo_faq7_es.html",
-  app:"App CaixaBankNow", tab:"Mis cuentas", acc:"Cuenta ··· 4521",
-  opts:["Movimientos","Ver IBAN","Compartir IBAN"], pick:"Ver IBAN",
-  tip:"Ruta oficial: Cuentas › Mis cuentas › elegir la cuenta. En la ficha de la cuenta salen el IBAN y el CCC, junto al saldo y los titulares: copiad el que empieza por ES."},
+ {n:"CaixaBank", color:"#1a96d4", layout:"botones", estado:"oficial",
+  fuente:"Comprobado en la app con capturas reales (12/2026) y en la ayuda oficial: https://www.caixabank.es/particular/atencioclient/faqs/accesolo_faq7_es.html",
+  app:"App CaixaBankNow", tab:"Mis cuentas", acc:"Cuenta *····",
+  opts:["Datos de cuenta","Recibos","Enviar dinero","Mostrar más"], pick:"Datos de cuenta",
+  tip:"Ruta: Inicio › «Ver todas» (Cuentas) › Mis cuentas › la cuenta › «Datos de cuenta». Ahí salen el IBAN (con botón de copiar), el BIC/SWIFT y los titulares."},
  {n:"BBVA", color:"#16357a", layout:"cabecera", estado:"oficial",
   fuente:"https://www.bbva.es/finanzas-vistazo/tu-guia-bbva/cuentas/numero-de-cuenta-online.html",
   app:"App BBVA España", tab:"Posición global", acc:"Cuenta Online ··· 7734",
@@ -341,7 +341,7 @@ function render(){
   const b=BANKS[cur], st=steps(b);
   $("bName").textContent=b.n;
   $("bApp").innerHTML=b.app+(b.estado==="oficial"
-    ?` <span class="badge of">✔ Ruta comprobada con la ayuda oficial${b.fuente?` · <a href="${b.fuente}" target="_blank">fuente</a>`:""}</span>`
+    ?` <span class="badge of">✔ Ruta comprobada${/^https?:\/\/\S+$/.test(b.fuente||"")?` · <a href="${b.fuente}" target="_blank">fuente</a>`:""}</span>`
     :` <span class="badge pe">⚠ Ruta aproximada, pendiente de revisar</span>`);
   const P=pasosDe(b), c=capOf(b), p=P[step];
   $("vista").innerHTML=CAPS[b.n]?`<button data-real="1" class="${real?'on':''}">📷 Pantallas reales</button><button data-real="0" class="${real?'':'on'}">✏ Simulación</button>`:"";
