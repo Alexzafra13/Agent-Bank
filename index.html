@@ -204,9 +204,12 @@ const BANKS = [
  {n:"Banco Sabadell", color:"#0a8bd0", layout:"visible", estado:"pendiente", app:"App Sabadell", tab:"Posición global", acc:"Cuenta Expansión ··· 3310",
   opts:["Movimientos","Información de la cuenta","Enviar IBAN","Operar"], pick:"Información de la cuenta",
   tip:"El IBAN también aparece en pequeño bajo el nombre de la cuenta en muchas versiones."},
- {n:"ING", color:"#f06a1d", layout:"visible", estado:"pendiente", app:"App ING España", tab:"Inicio", acc:"Cuenta NÓMINA ··· 8812",
-  opts:["Movimientos","Información de la cuenta","Compartir IBAN","Ajustes de la cuenta"], pick:"Información de la cuenta",
-  tip:"A menudo el IBAN se ve directamente al entrar en la cuenta, con un botón de copiar."},
+ {n:"ING", color:"#f26a1b", layout:"puntos", ibanBajoNombre:true, estado:"oficial",
+  fuente:"https://www.ing.es/preguntas-frecuentes/cuentas",
+  app:"App ING España", tab:"Inicio", acc:"Cuenta NÓMINA",
+  opts:["Acceder a detalle de la cuenta"], pick:"Acceder a detalle de la cuenta",
+  detalle:{titulo:"Detalle de la cuenta", campos:[["Titulares","Nombre del socio"],["Fecha de apertura","01/01/2020"],["Alias","Mi cuenta"]], copiar:"Copiar", iconos:["🖨","✉"]},
+  tip:"Ayuda oficial de ING: al entrar en la cuenta, el número completo está «justo debajo de su nombre». Para el detalle: tres puntos superiores › «Acceder a detalle de la cuenta», donde se puede pulsar «Copiar» (o imprimir 🖨 / enviar por email ✉). La pantalla de inicio de la app no está comprobada."},
  {n:"Bankinter", color:"#ee7a22", layout:"lista", estado:"pendiente", app:"App Bankinter", tab:"Cuentas", acc:"Cuenta Nómina ··· 5560",
   opts:["Movimientos","Datos de la cuenta","Compartir IBAN","Operaciones"], pick:"Datos de la cuenta",
   tip:"Busca «Datos de la cuenta» o el icono de información (ⓘ)."},
@@ -249,9 +252,9 @@ function steps(b){
   return [
     `El socio abre <b>${b.app}</b> y entra con su clave o huella. <i>Las claves no se piden ni se tocan.</i> (En el simulador: pulsa «Entrar».)`,
     `En <b>${b.tab}</b>, toca la cuenta donde quiere domiciliar la cuota.`,
-    b.layout==="puntos"?`Dentro de la cuenta, toca los <b>tres puntos (⋯)</b> de arriba a la derecha y luego <b>«${b.pick}»</b>.`:b.layout==="visible"?`Dentro de la cuenta, el IBAN ya se ve <b>bajo el nombre de la cuenta</b>. Tócalo (o «${b.pick}») para verlo entero.`:b.layout==="cabecera"?`Se abren los movimientos. <b>Vuelve a pulsar sobre la cuenta</b> (su nombre, arriba) para ver el IBAN.`
+    b.layout==="puntos"?(b.ibanBajoNombre?`Al entrar en la cuenta, el IBAN completo ya está <b>justo debajo de su nombre</b>. Para verlo en detalle y copiarlo: <b>tres puntos (⋯)</b> de arriba › <b>«${b.pick}»</b>.`:`Dentro de la cuenta, toca los <b>tres puntos (⋯)</b> de arriba a la derecha y luego <b>«${b.pick}»</b>.`):b.layout==="visible"?`Dentro de la cuenta, el IBAN ya se ve <b>bajo el nombre de la cuenta</b>. Tócalo (o «${b.pick}») para verlo entero.`:b.layout==="cabecera"?`Se abren los movimientos. <b>Vuelve a pulsar sobre la cuenta</b> (su nombre, arriba) para ver el IBAN.`
  :b.layout==="botones"?`Dentro de la cuenta, toca el botón redondo <b>«${b.pick}»</b> bajo el saldo.`:`Dentro de la cuenta, toca <b>«${b.pick}»</b>.`,
-    `Ahí aparece el <b>IBAN</b>: empieza por <b>ES</b> y tiene 24 caracteres. Se puede pulsar «Copiar IBAN». Comprobadlo en la pestaña «Comprobar IBAN».`,
+    `Ahí aparece el <b>IBAN</b>: empieza por <b>ES</b> y tiene 24 caracteres. Se puede pulsar «${(b.detalle&&b.detalle.copiar)||"Copiar IBAN"}». Comprobadlo en la pestaña «Comprobar IBAN».`,
   ];
 }
 function ibanCheck(input){
@@ -305,7 +308,7 @@ function screen(b){
     const goOf=o=>o===b.pick||/compartir|enviar/i.test(o)?"next":wrong;
     const head=`<div class="bhead" style="background:${C}">${sbar.replace('class="sbar"','class="sbar" style="color:#fff;padding:0"')}
       <div class="ttl"><span class="back tap" data-go="back">‹</span>${L==="cabecera"?`<span class="tap ${hl(1)}" data-go="next" style="position:relative;border-radius:8px;padding:0 4px">${b.acc} ⌄</span>`:b.acc}</div>
-      ${L==="visible"?`<div class="ibs tap ${hl(1)}" data-go="next">${DEMO_IBAN.slice(0,9)}… ⧉</div>`:""}
+      ${L==="visible"||b.ibanBajoNombre?`<div class="ibs tap ${L==="visible"?hl(1):""}" data-go="next">${DEMO_IBAN.slice(0,9)}… ⧉</div>`:""}
       <div class="k">Saldo disponible</div><div class="v">1.234,56 €</div>
       ${L==="puntos"?`<span class="dots tap ${sheet?'':hl(1)}" data-go="sheet">⋯</span>`:""}</div>`;
     const ico=o=>/movim/i.test(o)?"≡":/compart|enviar/i.test(o)?"↗":/añadir/i.test(o)?"+":/detall|info|datos|cuenta/i.test(o)?"ⓘ":"⋯";
@@ -327,10 +330,11 @@ function screen(b){
         b.opts.map(o=>`<div class="row tap ${hl(o===b.pick)}" data-go="${goOf(o)}">${o}<span class="sub">›</span></div>`).join("")+`</div>`;
     }
   } else {
-    h=`<div class="bhead" style="background:${C}">${sbar.replace('class="sbar"','class="sbar" style="color:#fff;padding:0"')}<div class="ttl"><span class="back tap" data-go="back">‹</span>${b.pick}</div></div><div class="body" style="padding-top:12px">
-      <div class="bal"><div class="k">Titular</div><div style="margin-top:4px">Nombre del socio</div></div>
+    const D=b.detalle||{titulo:b.pick,campos:[["Titular","Nombre del socio"]],copiar:"Copiar IBAN",iconos:[]};
+    h=`<div class="bhead" style="background:${C}">${sbar.replace('class="sbar"','class="sbar" style="color:#fff;padding:0"')}<div class="ttl"><span class="back tap" data-go="back">‹</span>${D.titulo}${(D.iconos||[]).length?`<span style="margin-left:auto;font-size:15px;letter-spacing:6px">${D.iconos.join("")}</span>`:""}</div></div><div class="body" style="padding-top:12px">
       <div class="ibanbox ${H('hl')}"><div style="font-size:11px;color:#999;font-family:system-ui">IBAN</div>${DEMO_IBAN.slice(0,14)}<br>${DEMO_IBAN.slice(15)}</div>
-      <div class="row tap" data-go="copy" style="margin-top:12px">Copiar IBAN <span>⧉</span></div>
+      <div class="row tap" data-go="copy" style="margin-top:8px">${D.copiar} <span>⧉</span></div>
+      <div class="bal" style="margin-top:8px">${D.campos.map(([k,v])=>`<div class="k" style="margin-top:6px">${k}</div><div style="margin-top:2px;font-size:14px">${v}</div>`).join("")}</div>
       <div class="done">✔ ¡Encontrado! Este es el número que va en el formulario.</div></div>`;
   }
   return h+`<div class="toast" id="toast"></div>`;

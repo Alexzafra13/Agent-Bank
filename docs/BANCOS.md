@@ -31,7 +31,7 @@ El IBAN aparece en: ...
 | BBVA | ✔ oficial | [Guía BBVA](https://www.bbva.es/finanzas-vistazo/tu-guia-bbva/cuentas/numero-de-cuenta-online.html): Posición global › cuenta › volver a pulsar la cuenta |
 | Santander | ⚠ pendiente | App nueva desde el 17/03/2026: inicio en una única posición global con productos por categorías ([nota de prensa oficial](https://www.santander.com/es/sala-de-comunicacion/notas-de-prensa/2026/03/santander-espana-estrena-la-nueva-app-global-del-grupo-con-una-version-para-menores-de-edad)). Pasos Cuentas › cuenta › IBAN con opción de copiar: [MovilZona, 06/2025](https://www.movilzona.es/noticias/aplicaciones/copiar-iban-cuenta-bancaria-app/), app anterior. Santander no publica guía oficial del IBAN. Falta comprobarlo en la app nueva |
 | Banco Sabadell | ⚠ pendiente | Sin guía oficial encontrada |
-| ING | ⚠ pendiente | Sin guía oficial encontrada |
+| ING | ✔ oficial (sin capturas) | [FAQ oficial ING](https://www.ing.es/preguntas-frecuentes/cuentas): IBAN «justo debajo de su nombre» al entrar en la cuenta; o tres puntos superiores › «Acceder a detalle de la cuenta» › «Copiar» (también impresora y sobre). Falta comprobar la pantalla de inicio de la app |
 | Bankinter | ⚠ pendiente | |
 | Unicaja | ⚠ pendiente | |
 | Abanca | ⚠ pendiente | |
