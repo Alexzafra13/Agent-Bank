@@ -46,9 +46,4 @@ cargo build --release          # crea target/release/guia-iban.exe
 ```
 
 Cada vez que se sube un cambio a `main`, GitHub Actions pasa los tests y genera el .exe.
-Para publicar una versión con el .exe adjunto:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+Cada cambio en `main` publica además una versión nueva en *Releases* con el .exe adjunto.
