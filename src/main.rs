@@ -10,6 +10,16 @@ use tao::{
 use wry::WebViewBuilder;
 
 const HTML: &str = include_str!("../index.html");
+// Capturas reales (generadas con `node tools/capturas.mjs`), incrustadas en el .exe.
+const CAPTURAS: &str = include_str!("../capturas/capturas.js");
+
+/// La página carga capturas/capturas.js como archivo; dentro del .exe se incrusta en línea.
+fn pagina() -> String {
+    HTML.replace(
+        "<script src=\"capturas/capturas.js\"></script><!--CAPTURAS-->",
+        &format!("<script>{}</script>", CAPTURAS.replace("</script", "<\\/script")),
+    )
+}
 
 fn main() -> wry::Result<()> {
     let event_loop = EventLoop::new();
@@ -21,7 +31,7 @@ fn main() -> wry::Result<()> {
         .expect("no se pudo crear la ventana");
 
     let _webview = WebViewBuilder::new()
-        .with_html(HTML)
+        .with_html(pagina())
         .with_devtools(false)
         .build(&window)?;
 
@@ -35,12 +45,19 @@ fn main() -> wry::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::HTML;
+    use super::{pagina, HTML};
 
     #[test]
     fn html_incrustado_completo() {
         assert!(HTML.starts_with("<!DOCTYPE html>"));
         assert!(HTML.contains("const BANKS"));
         assert!(HTML.trim_end().ends_with("</html>"));
+    }
+
+    #[test]
+    fn capturas_incrustadas() {
+        let p = pagina();
+        assert!(!p.contains("<!--CAPTURAS-->"), "no se ha sustituido la etiqueta de capturas");
+        assert!(p.contains("window.CAPTURAS"));
     }
 }

@@ -33,6 +33,12 @@ Todo está en `index.html`, en la lista `BANKS` del principio del script:
 | `estado` | `oficial` si la ruta está comprobada, `pendiente` si no |
 | `fuente` | enlace a la ayuda oficial o nota de quién lo comprobó |
 
+## Pantallas reales
+
+Si un banco tiene capturas en `capturas/<banco>/`, el simulador muestra **la pantalla real** de la app con la zona
+que hay que pulsar marcada (se puede cambiar a la simulación). Cómo añadirlas: [`capturas/README.md`](capturas/README.md).
+Las capturas deben llevar **tapados los datos personales**: el repositorio es público.
+
 La revisión banco a banco se lleva en [`docs/BANCOS.md`](docs/BANCOS.md).
 
 Para probar sin compilar, abre `index.html` en el navegador.

@@ -1,0 +1,12 @@
+{
+  "banco": "CaixaBank",
+  "fecha": "2026-12",
+  "completa": false,
+  "pasos": [
+    {
+      "imagen": "1.jpg",
+      "texto": "En <b>Inicio</b>, en el apartado <b>Cuentas</b>, pulsa sobre el nombre de la cuenta (<b>Cuenta *…</b>).",
+      "zona": [4, 40.5, 60, 7.5]
+    }
+  ]
+}

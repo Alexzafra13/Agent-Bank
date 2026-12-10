@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { generar, leerCapturas } from "../tools/capturas.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const pure = html.slice(html.indexOf("// @@PURE-START"), html.indexOf("// @@PURE-END"));
@@ -77,4 +78,25 @@ test("vacío y basura", () => {
 test("la página no tiene campos de contraseña ni envía datos", () => {
   assert.doesNotMatch(html, /type=["']?password/i);
   assert.doesNotMatch(html, /\bfetch\(|XMLHttpRequest|<form/i);
+});
+
+test("capturas: cada carpeta corresponde a un banco y sus zonas son válidas", () => {
+  const caps = leerCapturas();
+  for (const [n, c] of Object.entries(caps)) {
+    assert.ok(BANKS.some((b) => b.n === n), `capturas de «${n}»: no hay banco con ese nombre`);
+    assert.ok(c.fecha && c.pasos.length, `${n}: falta fecha o pasos`);
+    c.pasos.forEach((p, i) => {
+      const ultima = i === c.pasos.length - 1;
+      if (!(ultima && c.completa)) assert.ok(p.zona, `${n} paso ${i + 1}: falta la zona a pulsar`);
+      if (p.zona) {
+        const [x, y, w, h] = p.zona;
+        assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 100 && y + h <= 100, `${n} paso ${i + 1}: zona fuera de la imagen`);
+      }
+    });
+  }
+});
+
+test("capturas/capturas.js está al día (ejecuta: node tools/capturas.mjs)", () => {
+  const actual = readFileSync(new URL("../capturas/capturas.js", import.meta.url), "utf8");
+  assert.equal(actual, generar());
 });
