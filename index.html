@@ -57,6 +57,9 @@
   .hl::after{content:"👆";position:absolute;right:-4px;bottom:-18px;font-size:26px}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,111,237,.45)}50%{box-shadow:0 0 0 8px rgba(47,111,237,0)}}
   .tap{cursor:pointer}
+  .badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .badge.of{background:#e9f7ef;color:var(--ok)} .badge.pe{background:#fff4e0;color:#a15c00}
+  .badge a{color:inherit}
   .bhead{color:#fff;padding:10px 16px 14px;position:relative}
   .bhead .ttl{padding:4px 0 0;color:#fff}.bhead .back{color:rgba(255,255,255,.8)}
   .bhead .k{font-size:12px;opacity:.8;margin-top:10px}.bhead .v{font-size:24px;font-weight:700}
@@ -168,57 +171,64 @@
      "botones" → botones redondos bajo el saldo
      "puntos"  → menú de tres puntos (⋯) arriba a la derecha
      "visible" → el IBAN se ve bajo el nombre de la cuenta
+     "cabecera"→ se vuelve a pulsar el nombre de la cuenta (arriba)
+   estado: "oficial" (comprobado con la ayuda del banco, ver fuente) o "pendiente"
+   fuente: enlace a la ayuda oficial o nota de quién lo comprobó y cuándo
    ========================================================= */
 const BANKS = [
- {n:"CaixaBank", color:"#0a7bb8", layout:"botones", app:"App CaixaBankNow", tab:"Inicio", acc:"Cuenta ··· 4521",
-  opts:["Movimientos","Ver detalle de la cuenta","Compartir IBAN","Recibos"], pick:"Ver detalle de la cuenta",
-  tip:"También suele haber «Compartir IBAN» en las opciones de la cuenta, que lo copia directamente."},
- {n:"BBVA", color:"#16357a", layout:"lista", app:"App BBVA España", tab:"Inicio", acc:"Cuenta Online ··· 7734",
-  opts:["Movimientos","Ver detalle","Compartir datos de la cuenta","Ajustes"], pick:"Ver detalle",
-  tip:"Junto al número de cuenta suele haber un icono para copiar o compartir el IBAN."},
- {n:"Santander", color:"#d8261c", layout:"puntos", app:"App Santander", tab:"Inicio", acc:"Cuenta ··· 1029",
+ {n:"CaixaBank", color:"#0a7bb8", layout:"visible", estado:"oficial",
+  fuente:"https://www.caixabank.es/particular/atencioclient/faqs/accesolo_faq7_es.html",
+  app:"App CaixaBankNow", tab:"Mis cuentas", acc:"Cuenta ··· 4521",
+  opts:["Movimientos","Ver IBAN","Compartir IBAN"], pick:"Ver IBAN",
+  tip:"Ruta oficial: Cuentas › Mis cuentas › elegir la cuenta. En la ficha de la cuenta salen el IBAN y el CCC, junto al saldo y los titulares: copiad el que empieza por ES."},
+ {n:"BBVA", color:"#16357a", layout:"cabecera", estado:"oficial",
+  fuente:"https://www.bbva.es/finanzas-vistazo/tu-guia-bbva/cuentas/numero-de-cuenta-online.html",
+  app:"App BBVA España", tab:"Posición global", acc:"Cuenta Online ··· 7734",
+  opts:["Movimientos","Ver IBAN"], pick:"Ver IBAN",
+  tip:"Ruta oficial: en Posición global, bajo «Cuentas personales», pulsa la cuenta (salen los movimientos) y vuelve a pulsar sobre la cuenta para ver el IBAN. Si la cuenta se abrió online, el IBAN no aparece hasta que el banco verifica la identidad."},
+ {n:"Santander", color:"#d8261c", layout:"puntos", estado:"pendiente", app:"App Santander", tab:"Inicio", acc:"Cuenta ··· 1029",
   opts:["Movimientos","Detalle de la cuenta","Compartir IBAN","Más opciones"], pick:"Detalle de la cuenta",
   tip:"Si no aparece, prueba con «Más opciones» o los tres puntos (⋯) de la cuenta."},
- {n:"Banco Sabadell", color:"#0a8bd0", layout:"visible", app:"App Sabadell", tab:"Posición global", acc:"Cuenta Expansión ··· 3310",
+ {n:"Banco Sabadell", color:"#0a8bd0", layout:"visible", estado:"pendiente", app:"App Sabadell", tab:"Posición global", acc:"Cuenta Expansión ··· 3310",
   opts:["Movimientos","Información de la cuenta","Enviar IBAN","Operar"], pick:"Información de la cuenta",
   tip:"El IBAN también aparece en pequeño bajo el nombre de la cuenta en muchas versiones."},
- {n:"ING", color:"#f06a1d", layout:"visible", app:"App ING España", tab:"Inicio", acc:"Cuenta NÓMINA ··· 8812",
+ {n:"ING", color:"#f06a1d", layout:"visible", estado:"pendiente", app:"App ING España", tab:"Inicio", acc:"Cuenta NÓMINA ··· 8812",
   opts:["Movimientos","Información de la cuenta","Compartir IBAN","Ajustes de la cuenta"], pick:"Información de la cuenta",
   tip:"A menudo el IBAN se ve directamente al entrar en la cuenta, con un botón de copiar."},
- {n:"Bankinter", color:"#ee7a22", layout:"lista", app:"App Bankinter", tab:"Cuentas", acc:"Cuenta Nómina ··· 5560",
+ {n:"Bankinter", color:"#ee7a22", layout:"lista", estado:"pendiente", app:"App Bankinter", tab:"Cuentas", acc:"Cuenta Nómina ··· 5560",
   opts:["Movimientos","Datos de la cuenta","Compartir IBAN","Operaciones"], pick:"Datos de la cuenta",
   tip:"Busca «Datos de la cuenta» o el icono de información (ⓘ)."},
- {n:"Unicaja", color:"#2f8a4f", layout:"lista", app:"App Unicaja", tab:"Posición global", acc:"Cuenta ··· 2047",
+ {n:"Unicaja", color:"#2f8a4f", layout:"lista", estado:"pendiente", app:"App Unicaja", tab:"Posición global", acc:"Cuenta ··· 2047",
   opts:["Movimientos","Detalle","Compartir IBAN","Operar"], pick:"Detalle",
   tip:"Si no lo ves, usa la lupa de la app y escribe «IBAN»."},
- {n:"Abanca", color:"#2a64ad", layout:"botones", app:"App Abanca", tab:"Inicio", acc:"Cuenta ··· 6684",
+ {n:"Abanca", color:"#2a64ad", layout:"botones", estado:"pendiente", app:"App Abanca", tab:"Inicio", acc:"Cuenta ··· 6684",
   opts:["Movimientos","Detalle de la cuenta","Compartir","Operar"], pick:"Detalle de la cuenta",
   tip:"El botón «Compartir» de la cuenta permite enviar el IBAN por mensaje."},
- {n:"Kutxabank", color:"#22396b", layout:"lista", app:"App Kutxabank", tab:"Posición", acc:"Cuenta ··· 9013",
+ {n:"Kutxabank", color:"#22396b", layout:"lista", estado:"pendiente", app:"App Kutxabank", tab:"Posición", acc:"Cuenta ··· 9013",
   opts:["Movimientos","Datos de la cuenta","Compartir IBAN","Operar"], pick:"Datos de la cuenta",
   tip:"Prueba con el icono de información (ⓘ) junto a la cuenta."},
- {n:"Ibercaja", color:"#1f4e8f", layout:"lista", app:"App Ibercaja", tab:"Posición global", acc:"Cuenta ··· 3381",
+ {n:"Ibercaja", color:"#1f4e8f", layout:"lista", estado:"pendiente", app:"App Ibercaja", tab:"Posición global", acc:"Cuenta ··· 3381",
   opts:["Movimientos","Detalle de la cuenta","Compartir IBAN","Operar"], pick:"Detalle de la cuenta",
   tip:"Si no aparece, usa la lupa y escribe «IBAN»."},
- {n:"Cajamar", color:"#1b7a86", layout:"lista", app:"App Grupo Cajamar", tab:"Inicio", acc:"Cuenta ··· 7702",
+ {n:"Cajamar", color:"#1b7a86", layout:"lista", estado:"pendiente", app:"App Grupo Cajamar", tab:"Inicio", acc:"Cuenta ··· 7702",
   opts:["Movimientos","Información","Compartir IBAN","Operar"], pick:"Información",
   tip:"Busca el icono ⓘ o «Información» dentro de la cuenta."},
- {n:"Caja Rural", color:"#1d6e4a", layout:"lista", app:"App Ruralvía", tab:"Posición global", acc:"Cuenta ··· 1450",
+ {n:"Caja Rural", color:"#1d6e4a", layout:"lista", estado:"pendiente", app:"App Ruralvía", tab:"Posición global", acc:"Cuenta ··· 1450",
   opts:["Movimientos","Detalle","Compartir IBAN","Operar"], pick:"Detalle",
   tip:"Las Cajas Rurales comparten app (Ruralvía); el recorrido es el mismo."},
- {n:"Openbank", color:"#e01d4f", layout:"botones", app:"App Openbank", tab:"Inicio", acc:"Cuenta Corriente ··· 2218",
+ {n:"Openbank", color:"#e01d4f", layout:"botones", estado:"pendiente", app:"App Openbank", tab:"Inicio", acc:"Cuenta Corriente ··· 2218",
   opts:["Movimientos","Detalle de la cuenta","Compartir IBAN","Más"], pick:"Detalle de la cuenta",
   tip:"Suele haber un botón de copiar junto al IBAN."},
- {n:"imagin", color:"#1fae9b", layout:"botones", app:"App imagin", tab:"Inicio", acc:"Cuenta ··· 0907",
+ {n:"imagin", color:"#1fae9b", layout:"botones", estado:"pendiente", app:"App imagin", tab:"Inicio", acc:"Cuenta ··· 0907",
   opts:["Movimientos","Ver datos de la cuenta","Compartir IBAN","Ajustes"], pick:"Ver datos de la cuenta",
   tip:"También puede estar en el perfil («Mis datos»)."},
- {n:"Revolut", color:"#23232f", layout:"botones", app:"App Revolut", tab:"Inicio", acc:"Cuenta principal · EUR",
+ {n:"Revolut", color:"#23232f", layout:"botones", estado:"pendiente", app:"App Revolut", tab:"Inicio", acc:"Cuenta principal · EUR",
   opts:["Añadir dinero","Detalles","Más"], pick:"Detalles",
   tip:"Revolut puede mostrar un IBAN ES o uno extranjero (LT). Elige el IBAN que empiece por ES si lo tiene."},
- {n:"N26", color:"#3a9e89", layout:"puntos", app:"App N26", tab:"Inicio", acc:"Cuenta principal",
+ {n:"N26", color:"#3a9e89", layout:"puntos", estado:"pendiente", app:"App N26", tab:"Inicio", acc:"Cuenta principal",
   opts:["Movimientos","Mi cuenta / Detalles de cuenta","Compartir datos"], pick:"Mi cuenta / Detalles de cuenta",
   tip:"El IBAN puede empezar por ES o por DE según la antigüedad de la cuenta."},
- {n:"Otro banco", color:"#4b5563", layout:"lista", app:"Cualquier app", tab:"Inicio", acc:"Cuenta ··· 0000",
+ {n:"Otro banco", color:"#4b5563", layout:"lista", estado:"pendiente", app:"Cualquier app", tab:"Inicio", acc:"Cuenta ··· 0000",
   opts:["Movimientos","Detalle / Información","Compartir IBAN","Más (⋯)"], pick:"Detalle / Información",
   tip:"Truco universal: casi todas las apps tienen una lupa; escribe «IBAN». Si no, busca el icono ⓘ, «Detalle» o los tres puntos (⋯) de la cuenta."},
 ];
@@ -227,7 +237,8 @@ function steps(b){
   return [
     `El socio abre <b>${b.app}</b> y entra con su clave o huella. <i>Las claves no se piden ni se tocan.</i> (En el simulador: pulsa «Entrar».)`,
     `En <b>${b.tab}</b>, toca la cuenta donde quiere domiciliar la cuota.`,
-    b.layout==="puntos"?`Dentro de la cuenta, toca los <b>tres puntos (⋯)</b> de arriba a la derecha y luego <b>«${b.pick}»</b>.`:b.layout==="visible"?`Dentro de la cuenta, el IBAN ya se ve <b>bajo el nombre de la cuenta</b>. Tócalo (o «${b.pick}») para verlo entero.`:b.layout==="botones"?`Dentro de la cuenta, toca el botón redondo <b>«${b.pick}»</b> bajo el saldo.`:`Dentro de la cuenta, toca <b>«${b.pick}»</b>.`,
+    b.layout==="puntos"?`Dentro de la cuenta, toca los <b>tres puntos (⋯)</b> de arriba a la derecha y luego <b>«${b.pick}»</b>.`:b.layout==="visible"?`Dentro de la cuenta, el IBAN ya se ve <b>bajo el nombre de la cuenta</b>. Tócalo (o «${b.pick}») para verlo entero.`:b.layout==="cabecera"?`Se abren los movimientos. <b>Vuelve a pulsar sobre la cuenta</b> (su nombre, arriba) para ver el IBAN.`
+ :b.layout==="botones"?`Dentro de la cuenta, toca el botón redondo <b>«${b.pick}»</b> bajo el saldo.`:`Dentro de la cuenta, toca <b>«${b.pick}»</b>.`,
     `Ahí aparece el <b>IBAN</b>: empieza por <b>ES</b> y tiene 24 caracteres. Se puede pulsar «Copiar IBAN». Comprobadlo en la pestaña «Comprobar IBAN».`,
   ];
 }
@@ -270,7 +281,7 @@ function screen(b){
     const L=b.layout, wrong=wrongHint;
     const goOf=o=>o===b.pick||/compartir|enviar/i.test(o)?"next":wrong;
     const head=`<div class="bhead" style="background:${C}">${sbar.replace('class="sbar"','class="sbar" style="color:#fff;padding:0"')}
-      <div class="ttl"><span class="back tap" data-go="back">‹</span>${b.acc}</div>
+      <div class="ttl"><span class="back tap" data-go="back">‹</span>${L==="cabecera"?`<span class="tap ${hl(1)}" data-go="next" style="position:relative;border-radius:8px;padding:0 4px">${b.acc} ⌄</span>`:b.acc}</div>
       ${L==="visible"?`<div class="ibs tap ${hl(1)}" data-go="next">${DEMO_IBAN.slice(0,9)}… ⧉</div>`:""}
       <div class="k">Saldo disponible</div><div class="v">1.234,56 €</div>
       ${L==="puntos"?`<span class="dots tap ${sheet?'':hl(1)}" data-go="sheet">⋯</span>`:""}</div>`;
@@ -282,10 +293,10 @@ function screen(b){
     } else if(L==="lista"){
       h+=b.opts.map(o=>`<div class="row tap ${hl(o===b.pick)}" data-go="${goOf(o)}">${o}<span class="sub">›</span></div>`).join("");
     } else {
-      // "puntos" y "visible": la pantalla muestra movimientos y la opción está escondida
+      // "puntos", "visible" y "cabecera": la pantalla muestra movimientos y la opción está escondida
       h+=`<div style="font-size:12px;color:#999;margin:4px 2px 8px">Movimientos</div>`+
         [["Supermercado","-23,40 €"],["Nómina","+1.450,00 €"],["Recibo luz","-61,12 €"]].map(m=>`<div class="row tap" data-go="${wrong}">${m[0]}<span class="sub">${m[1]}</span></div>`).join("");
-      if(L==="visible") h+=`<div class="row tap" data-go="${goOf(b.pick)}">${b.pick}<span class="sub">›</span></div>`;
+      if(L==="visible"||L==="cabecera") h+=`<div class="row tap" data-go="${goOf(b.pick)}">${b.pick}<span class="sub">›</span></div>`;
     }
     h+=`</div>`;
     if(L==="puntos"&&sheet){
@@ -305,7 +316,10 @@ function toast(msg){const t=$("toast");if(!t)return;t.textContent=msg;t.classLis
 function render(){
   if(step!==2) sheet=false;
   const b=BANKS[cur], st=steps(b);
-  $("bName").textContent=b.n; $("bApp").textContent=b.app;
+  $("bName").textContent=b.n;
+  $("bApp").innerHTML=b.app+(b.estado==="oficial"
+    ?` <span class="badge of">✔ Ruta comprobada con la ayuda oficial${b.fuente?` · <a href="${b.fuente}" target="_blank">fuente</a>`:""}</span>`
+    :` <span class="badge pe">⚠ Ruta aproximada, pendiente de revisar</span>`);
   $("stepList").innerHTML=st.map((x,i)=>`<div class="step ${i===step?'on':''}" data-s="${i}"><div class="num">${i+1}</div><p>${x}</p></div>`).join("");
   $("scr").innerHTML=screen(b);
   $("tip").innerHTML="💡 "+b.tip;

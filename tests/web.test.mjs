@@ -26,7 +26,14 @@ test("la opción a pulsar existe en el menú de cada banco", () => {
 test("cada banco tiene color y una disposición válida", () => {
   for (const b of BANKS) {
     assert.match(b.color, /^#[0-9a-f]{6}$/i, `${b.n}: color`);
-    assert.ok(["lista", "botones", "puntos", "visible"].includes(b.layout), `${b.n}: layout «${b.layout}»`);
+    assert.ok(["lista", "botones", "puntos", "visible", "cabecera"].includes(b.layout), `${b.n}: layout «${b.layout}»`);
+  }
+});
+
+test("cada banco indica si su ruta está comprobada, y las comprobadas tienen fuente", () => {
+  for (const b of BANKS) {
+    assert.ok(["oficial", "pendiente"].includes(b.estado), `${b.n}: estado «${b.estado}»`);
+    if (b.estado === "oficial") assert.ok(b.fuente, `${b.n}: falta la fuente`);
   }
 });
 

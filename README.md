@@ -28,6 +28,12 @@ Todo está en `index.html`, en la lista `BANKS` del principio del script:
 | `opts` | opciones al entrar en la cuenta |
 | `pick` | la opción que hay que tocar (debe estar en `opts`) |
 | `tip`  | consejo extra |
+| `color` | color aproximado para reconocer el banco (no el oficial, sin logo) |
+| `layout` | dónde está el botón: `lista`, `botones`, `puntos` (⋯), `visible` (IBAN bajo el nombre) o `cabecera` (volver a pulsar la cuenta) |
+| `estado` | `oficial` si la ruta está comprobada, `pendiente` si no |
+| `fuente` | enlace a la ayuda oficial o nota de quién lo comprobó |
+
+La revisión banco a banco se lleva en [`docs/BANCOS.md`](docs/BANCOS.md).
 
 Para probar sin compilar, abre `index.html` en el navegador.
 
