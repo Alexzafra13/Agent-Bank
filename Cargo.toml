@@ -1,0 +1,13 @@
+[package]
+name = "guia-iban"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+tao = "0.34"
+wry = "0.53"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true

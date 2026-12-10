@@ -1,0 +1,66 @@
+// Pruebas de la lógica de index.html (datos de bancos y comprobador de IBAN).
+// Ejecutar: node --test tests/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const pure = html.slice(html.indexOf("// @@PURE-START"), html.indexOf("// @@PURE-END"));
+const ctx = {};
+vm.runInNewContext(pure + "\nthis.BANKS=BANKS;this.ibanCheck=ibanCheck;this.steps=steps;this.DEMO_IBAN=DEMO_IBAN;", ctx);
+const { BANKS, ibanCheck, steps, DEMO_IBAN } = ctx;
+
+test("hay bancos y todos tienen los campos necesarios", () => {
+  assert.ok(BANKS.length >= 10);
+  for (const b of BANKS) {
+    for (const k of ["n", "app", "tab", "acc", "opts", "pick", "tip"])
+      assert.ok(b[k], `${b.n ?? "?"}: falta «${k}»`);
+  }
+});
+
+test("la opción a pulsar existe en el menú de cada banco", () => {
+  for (const b of BANKS) assert.ok(b.opts.includes(b.pick), `${b.n}: «${b.pick}» no está en opts`);
+});
+
+test("no hay bancos repetidos", () => {
+  const names = BANKS.map((b) => b.n.toLowerCase());
+  assert.equal(new Set(names).size, names.length);
+});
+
+test("cada banco tiene 4 pasos", () => {
+  for (const b of BANKS) assert.equal(steps(b).length, 4, b.n);
+});
+
+test("el IBAN de ejemplo es válido", () => {
+  assert.equal(ibanCheck(DEMO_IBAN).state, "ok");
+});
+
+test("IBAN válidos (con y sin espacios, minúsculas, extranjeros)", () => {
+  for (const x of ["ES9121000418450200051332", "es91 2100 0418 4502 0005 1332",
+                   "ES79 2100 0813 6101 2345 6789", "DE89370400440532013000", "LT121000011101001000"])
+    assert.equal(ibanCheck(x).state, "ok", x);
+});
+
+test("detecta un dígito cambiado o dos dígitos intercambiados", () => {
+  assert.equal(ibanCheck("ES9121000418450200051333").state, "bad");
+  assert.equal(ibanCheck("ES9121000418450200051323").state, "bad");
+});
+
+test("avisa si faltan o sobran caracteres en un IBAN español", () => {
+  assert.equal(ibanCheck("ES912100").state, "short");
+  assert.match(ibanCheck("ES912100").msg, /Faltan 16/);
+  assert.equal(ibanCheck("ES91210004184502000513321").state, "bad");
+});
+
+test("vacío y basura", () => {
+  assert.equal(ibanCheck("").state, "empty");
+  assert.equal(ibanCheck("   ").state, "empty");
+  assert.equal(ibanCheck("hola").state, "bad");
+  assert.equal(ibanCheck("1234567890123456").state, "bad");
+});
+
+test("la página no tiene campos de contraseña ni envía datos", () => {
+  assert.doesNotMatch(html, /type=["']?password/i);
+  assert.doesNotMatch(html, /\bfetch\(|XMLHttpRequest|<form/i);
+});
