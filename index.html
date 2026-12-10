@@ -57,6 +57,17 @@
   .hl::after{content:"👆";position:absolute;right:-4px;bottom:-18px;font-size:26px}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,111,237,.45)}50%{box-shadow:0 0 0 8px rgba(47,111,237,0)}}
   .tap{cursor:pointer}
+  .bhead{color:#fff;padding:10px 16px 14px;position:relative}
+  .bhead .ttl{padding:4px 0 0;color:#fff}.bhead .back{color:rgba(255,255,255,.8)}
+  .bhead .k{font-size:12px;opacity:.8;margin-top:10px}.bhead .v{font-size:24px;font-weight:700}
+  .bhead .ibs{font-family:ui-monospace,Menlo,monospace;font-size:11px;margin-top:6px;opacity:.9;display:inline-block;padding:2px 4px;border-radius:6px;position:relative}
+  .dots{position:absolute;right:12px;top:38px;font-size:20px;color:#fff;padding:0 6px;border-radius:8px}
+  .acts{display:flex;justify-content:space-around;padding:14px 6px 6px}
+  .act{text-align:center;font-size:10.5px;width:62px;line-height:1.2;position:relative;border-radius:10px;padding:2px}
+  .act .c{width:42px;height:42px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;font-size:17px;color:#fff}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18);padding:10px 12px 20px;z-index:4}
+  .sheet .grab{width:40px;height:4px;background:#ddd;border-radius:4px;margin:0 auto 10px}
+  .shade{position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:3}
   .tap:hover{filter:brightness(.97)}
   .shake{animation:shake .35s}
   @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -151,57 +162,63 @@
    Si un banco cambia su app, edita aquí los textos.
    tab: pestaña donde empezar · acc: cómo aparece la cuenta
    opts: opciones al entrar en la cuenta · pick: la que hay que tocar
+   color: color aproximado para reconocer el banco (no es el oficial)
+   layout: dónde está el botón dentro de la cuenta:
+     "lista"   → opciones en lista bajo el saldo
+     "botones" → botones redondos bajo el saldo
+     "puntos"  → menú de tres puntos (⋯) arriba a la derecha
+     "visible" → el IBAN se ve bajo el nombre de la cuenta
    ========================================================= */
 const BANKS = [
- {n:"CaixaBank", app:"App CaixaBankNow", tab:"Inicio", acc:"Cuenta ··· 4521",
+ {n:"CaixaBank", color:"#0a7bb8", layout:"botones", app:"App CaixaBankNow", tab:"Inicio", acc:"Cuenta ··· 4521",
   opts:["Movimientos","Ver detalle de la cuenta","Compartir IBAN","Recibos"], pick:"Ver detalle de la cuenta",
   tip:"También suele haber «Compartir IBAN» en las opciones de la cuenta, que lo copia directamente."},
- {n:"BBVA", app:"App BBVA España", tab:"Inicio", acc:"Cuenta Online ··· 7734",
+ {n:"BBVA", color:"#16357a", layout:"lista", app:"App BBVA España", tab:"Inicio", acc:"Cuenta Online ··· 7734",
   opts:["Movimientos","Ver detalle","Compartir datos de la cuenta","Ajustes"], pick:"Ver detalle",
   tip:"Junto al número de cuenta suele haber un icono para copiar o compartir el IBAN."},
- {n:"Santander", app:"App Santander", tab:"Inicio", acc:"Cuenta ··· 1029",
+ {n:"Santander", color:"#d8261c", layout:"puntos", app:"App Santander", tab:"Inicio", acc:"Cuenta ··· 1029",
   opts:["Movimientos","Detalle de la cuenta","Compartir IBAN","Más opciones"], pick:"Detalle de la cuenta",
   tip:"Si no aparece, prueba con «Más opciones» o los tres puntos (⋯) de la cuenta."},
- {n:"Banco Sabadell", app:"App Sabadell", tab:"Posición global", acc:"Cuenta Expansión ··· 3310",
+ {n:"Banco Sabadell", color:"#0a8bd0", layout:"visible", app:"App Sabadell", tab:"Posición global", acc:"Cuenta Expansión ··· 3310",
   opts:["Movimientos","Información de la cuenta","Enviar IBAN","Operar"], pick:"Información de la cuenta",
   tip:"El IBAN también aparece en pequeño bajo el nombre de la cuenta en muchas versiones."},
- {n:"ING", app:"App ING España", tab:"Inicio", acc:"Cuenta NÓMINA ··· 8812",
+ {n:"ING", color:"#f06a1d", layout:"visible", app:"App ING España", tab:"Inicio", acc:"Cuenta NÓMINA ··· 8812",
   opts:["Movimientos","Información de la cuenta","Compartir IBAN","Ajustes de la cuenta"], pick:"Información de la cuenta",
   tip:"A menudo el IBAN se ve directamente al entrar en la cuenta, con un botón de copiar."},
- {n:"Bankinter", app:"App Bankinter", tab:"Cuentas", acc:"Cuenta Nómina ··· 5560",
+ {n:"Bankinter", color:"#ee7a22", layout:"lista", app:"App Bankinter", tab:"Cuentas", acc:"Cuenta Nómina ··· 5560",
   opts:["Movimientos","Datos de la cuenta","Compartir IBAN","Operaciones"], pick:"Datos de la cuenta",
   tip:"Busca «Datos de la cuenta» o el icono de información (ⓘ)."},
- {n:"Unicaja", app:"App Unicaja", tab:"Posición global", acc:"Cuenta ··· 2047",
+ {n:"Unicaja", color:"#2f8a4f", layout:"lista", app:"App Unicaja", tab:"Posición global", acc:"Cuenta ··· 2047",
   opts:["Movimientos","Detalle","Compartir IBAN","Operar"], pick:"Detalle",
   tip:"Si no lo ves, usa la lupa de la app y escribe «IBAN»."},
- {n:"Abanca", app:"App Abanca", tab:"Inicio", acc:"Cuenta ··· 6684",
+ {n:"Abanca", color:"#2a64ad", layout:"botones", app:"App Abanca", tab:"Inicio", acc:"Cuenta ··· 6684",
   opts:["Movimientos","Detalle de la cuenta","Compartir","Operar"], pick:"Detalle de la cuenta",
   tip:"El botón «Compartir» de la cuenta permite enviar el IBAN por mensaje."},
- {n:"Kutxabank", app:"App Kutxabank", tab:"Posición", acc:"Cuenta ··· 9013",
+ {n:"Kutxabank", color:"#22396b", layout:"lista", app:"App Kutxabank", tab:"Posición", acc:"Cuenta ··· 9013",
   opts:["Movimientos","Datos de la cuenta","Compartir IBAN","Operar"], pick:"Datos de la cuenta",
   tip:"Prueba con el icono de información (ⓘ) junto a la cuenta."},
- {n:"Ibercaja", app:"App Ibercaja", tab:"Posición global", acc:"Cuenta ··· 3381",
+ {n:"Ibercaja", color:"#1f4e8f", layout:"lista", app:"App Ibercaja", tab:"Posición global", acc:"Cuenta ··· 3381",
   opts:["Movimientos","Detalle de la cuenta","Compartir IBAN","Operar"], pick:"Detalle de la cuenta",
   tip:"Si no aparece, usa la lupa y escribe «IBAN»."},
- {n:"Cajamar", app:"App Grupo Cajamar", tab:"Inicio", acc:"Cuenta ··· 7702",
+ {n:"Cajamar", color:"#1b7a86", layout:"lista", app:"App Grupo Cajamar", tab:"Inicio", acc:"Cuenta ··· 7702",
   opts:["Movimientos","Información","Compartir IBAN","Operar"], pick:"Información",
   tip:"Busca el icono ⓘ o «Información» dentro de la cuenta."},
- {n:"Caja Rural", app:"App Ruralvía", tab:"Posición global", acc:"Cuenta ··· 1450",
+ {n:"Caja Rural", color:"#1d6e4a", layout:"lista", app:"App Ruralvía", tab:"Posición global", acc:"Cuenta ··· 1450",
   opts:["Movimientos","Detalle","Compartir IBAN","Operar"], pick:"Detalle",
   tip:"Las Cajas Rurales comparten app (Ruralvía); el recorrido es el mismo."},
- {n:"Openbank", app:"App Openbank", tab:"Inicio", acc:"Cuenta Corriente ··· 2218",
+ {n:"Openbank", color:"#e01d4f", layout:"botones", app:"App Openbank", tab:"Inicio", acc:"Cuenta Corriente ··· 2218",
   opts:["Movimientos","Detalle de la cuenta","Compartir IBAN","Más"], pick:"Detalle de la cuenta",
   tip:"Suele haber un botón de copiar junto al IBAN."},
- {n:"imagin", app:"App imagin", tab:"Inicio", acc:"Cuenta ··· 0907",
+ {n:"imagin", color:"#1fae9b", layout:"botones", app:"App imagin", tab:"Inicio", acc:"Cuenta ··· 0907",
   opts:["Movimientos","Ver datos de la cuenta","Compartir IBAN","Ajustes"], pick:"Ver datos de la cuenta",
   tip:"También puede estar en el perfil («Mis datos»)."},
- {n:"Revolut", app:"App Revolut", tab:"Inicio", acc:"Cuenta principal · EUR",
+ {n:"Revolut", color:"#23232f", layout:"botones", app:"App Revolut", tab:"Inicio", acc:"Cuenta principal · EUR",
   opts:["Añadir dinero","Detalles","Más"], pick:"Detalles",
   tip:"Revolut puede mostrar un IBAN ES o uno extranjero (LT). Elige el IBAN que empiece por ES si lo tiene."},
- {n:"N26", app:"App N26", tab:"Inicio", acc:"Cuenta principal",
+ {n:"N26", color:"#3a9e89", layout:"puntos", app:"App N26", tab:"Inicio", acc:"Cuenta principal",
   opts:["Movimientos","Mi cuenta / Detalles de cuenta","Compartir datos"], pick:"Mi cuenta / Detalles de cuenta",
   tip:"El IBAN puede empezar por ES o por DE según la antigüedad de la cuenta."},
- {n:"Otro banco", app:"Cualquier app", tab:"Inicio", acc:"Cuenta ··· 0000",
+ {n:"Otro banco", color:"#4b5563", layout:"lista", app:"Cualquier app", tab:"Inicio", acc:"Cuenta ··· 0000",
   opts:["Movimientos","Detalle / Información","Compartir IBAN","Más (⋯)"], pick:"Detalle / Información",
   tip:"Truco universal: casi todas las apps tienen una lupa; escribe «IBAN». Si no, busca el icono ⓘ, «Detalle» o los tres puntos (⋯) de la cuenta."},
 ];
@@ -210,7 +227,7 @@ function steps(b){
   return [
     `El socio abre <b>${b.app}</b> y entra con su clave o huella. <i>Las claves no se piden ni se tocan.</i> (En el simulador: pulsa «Entrar».)`,
     `En <b>${b.tab}</b>, toca la cuenta donde quiere domiciliar la cuota.`,
-    `Dentro de la cuenta, toca <b>«${b.pick}»</b>.`,
+    b.layout==="puntos"?`Dentro de la cuenta, toca los <b>tres puntos (⋯)</b> de arriba a la derecha y luego <b>«${b.pick}»</b>.`:b.layout==="visible"?`Dentro de la cuenta, el IBAN ya se ve <b>bajo el nombre de la cuenta</b>. Tócalo (o «${b.pick}») para verlo entero.`:b.layout==="botones"?`Dentro de la cuenta, toca el botón redondo <b>«${b.pick}»</b> bajo el saldo.`:`Dentro de la cuenta, toca <b>«${b.pick}»</b>.`,
     `Ahí aparece el <b>IBAN</b>: empieza por <b>ES</b> y tiene 24 caracteres. Se puede pulsar «Copiar IBAN». Comprobadlo en la pestaña «Comprobar IBAN».`,
   ];
 }
@@ -227,7 +244,7 @@ function ibanCheck(input){
 }
 const DEMO_IBAN="ES91 2100 0418 4502 0005 1332";
 // @@PURE-END
-let cur=0, step=0, guided=true;
+let cur=0, step=0, guided=true, sheet=false;
 const $=id=>document.getElementById(id);
 
 function renderBanks(){
@@ -241,23 +258,42 @@ function screen(b){
   const H=c=>guided?c:"";
   const wrongHint=`no:Aquí no. Busca «${b.pick}», «Detalle» o el icono ⓘ.`;
   let h=sbar;
-  if(step===0) return h+`<div class="lockph"><div style="font-weight:700;font-size:18px;color:#333">${b.n}</div><br><div class="ic">🔒</div><br>El socio entra con su clave,<br>huella o cara<br><span class="enter tap ${H('hl')}" data-go="next">Entrar (simulado)</span></div><div class="toast" id="toast"></div>`;
+  if(step===0) return h+`<div class="lockph"><div style="font-weight:700;font-size:20px;color:${b.color}">${b.n}</div><br><div class="ic">🔒</div><br>El socio entra con su clave,<br>huella o cara<br><span class="enter tap ${H('hl')}" style="background:${b.color}" data-go="next">Entrar (simulado)</span></div><div class="toast" id="toast"></div>`;
+  const C=b.color, hl=ok=>ok?H('hl'):'';
   if(step===1){
-    h+=`<div class="ttl">${b.tab}</div><div class="body">
-      <div class="row tap ${H('hl')}" data-go="next">${b.acc}<span class="sub">1.234,56 €</span></div>
+    h=`<div class="bhead" style="background:${C}">${sbar.replace('class="sbar"','class="sbar" style="color:#fff;padding:0"')}<div class="ttl">${b.tab}</div></div><div class="body" style="padding-top:12px">
+      <div class="row tap ${hl(1)}" data-go="next">${b.acc}<span class="sub">1.234,56 €</span></div>
       <div class="row tap" data-go="no:Eso son las tarjetas: el IBAN está en la cuenta, no en la tarjeta.">Tarjetas<span class="sub">›</span></div>
       <div class="row tap" data-go="no:Ahí no. Toca la cuenta (la primera).">Ahorro e inversión<span class="sub">›</span></div></div>
-      <div class="tabbar"><div>🏠<br>${b.tab}</div><div class="tap" data-go="no:Eso son las tarjetas: el IBAN está en la cuenta.">💳<br>Tarjetas</div><div class="tap" data-go="no:Ahí no. Toca la cuenta.">↔<br>Operar</div><div class="tap" data-go="no:Ahí no. Toca la cuenta.">👤<br>Perfil</div></div>`;
+      <div class="tabbar"><div style="color:${C}">🏠<br>${b.tab}</div><div class="tap" data-go="no:Eso son las tarjetas: el IBAN está en la cuenta.">💳<br>Tarjetas</div><div class="tap" data-go="no:Ahí no. Toca la cuenta.">↔<br>Operar</div><div class="tap" data-go="no:Ahí no. Toca la cuenta.">👤<br>Perfil</div></div>`;
   } else if(step===2){
-    h+=`<div class="ttl"><span class="back tap" data-go="back">‹</span>${b.acc}</div><div class="body">
-      <div class="bal"><div class="k">Saldo disponible</div><div class="v">1.234,56 €</div></div>`+
-      b.opts.map(o=>{
-        const ok=o===b.pick, share=/compartir|enviar/i.test(o);
-        const go=ok?"next":share?"next":wrongHint;
-        return `<div class="row tap ${ok?H('hl'):''}" data-go="${go}">${o}<span class="sub">›</span></div>`;
-      }).join("")+`</div>`;
+    const L=b.layout, wrong=wrongHint;
+    const goOf=o=>o===b.pick||/compartir|enviar/i.test(o)?"next":wrong;
+    const head=`<div class="bhead" style="background:${C}">${sbar.replace('class="sbar"','class="sbar" style="color:#fff;padding:0"')}
+      <div class="ttl"><span class="back tap" data-go="back">‹</span>${b.acc}</div>
+      ${L==="visible"?`<div class="ibs tap ${hl(1)}" data-go="next">${DEMO_IBAN.slice(0,9)}… ⧉</div>`:""}
+      <div class="k">Saldo disponible</div><div class="v">1.234,56 €</div>
+      ${L==="puntos"?`<span class="dots tap ${sheet?'':hl(1)}" data-go="sheet">⋯</span>`:""}</div>`;
+    const ico=o=>/movim/i.test(o)?"≡":/compart|enviar/i.test(o)?"↗":/añadir/i.test(o)?"+":/detall|info|datos|cuenta/i.test(o)?"ⓘ":"⋯";
+    h=head+`<div class="body" style="padding-top:10px">`;
+    if(L==="botones"){
+      h+=`<div class="acts" style="margin-top:-6px">`+b.opts.map(o=>`<div class="act tap ${hl(o===b.pick)}" data-go="${goOf(o)}"><div class="c" style="background:${C}">${ico(o)}</div>${o}</div>`).join("")+`</div>`;
+      h+=`<div class="row tap" data-go="${wrong}" style="margin-top:10px">Últimos movimientos<span class="sub">›</span></div>`;
+    } else if(L==="lista"){
+      h+=b.opts.map(o=>`<div class="row tap ${hl(o===b.pick)}" data-go="${goOf(o)}">${o}<span class="sub">›</span></div>`).join("");
+    } else {
+      // "puntos" y "visible": la pantalla muestra movimientos y la opción está escondida
+      h+=`<div style="font-size:12px;color:#999;margin:4px 2px 8px">Movimientos</div>`+
+        [["Supermercado","-23,40 €"],["Nómina","+1.450,00 €"],["Recibo luz","-61,12 €"]].map(m=>`<div class="row tap" data-go="${wrong}">${m[0]}<span class="sub">${m[1]}</span></div>`).join("");
+      if(L==="visible") h+=`<div class="row tap" data-go="${goOf(b.pick)}">${b.pick}<span class="sub">›</span></div>`;
+    }
+    h+=`</div>`;
+    if(L==="puntos"&&sheet){
+      h+=`<div class="shade tap" data-go="close"></div><div class="sheet"><div class="grab"></div>`+
+        b.opts.map(o=>`<div class="row tap ${hl(o===b.pick)}" data-go="${goOf(o)}">${o}<span class="sub">›</span></div>`).join("")+`</div>`;
+    }
   } else {
-    h+=`<div class="ttl"><span class="back tap" data-go="back">‹</span>${b.pick}</div><div class="body">
+    h=`<div class="bhead" style="background:${C}">${sbar.replace('class="sbar"','class="sbar" style="color:#fff;padding:0"')}<div class="ttl"><span class="back tap" data-go="back">‹</span>${b.pick}</div></div><div class="body" style="padding-top:12px">
       <div class="bal"><div class="k">Titular</div><div style="margin-top:4px">Nombre del socio</div></div>
       <div class="ibanbox ${H('hl')}"><div style="font-size:11px;color:#999;font-family:system-ui">IBAN</div>${DEMO_IBAN.slice(0,14)}<br>${DEMO_IBAN.slice(15)}</div>
       <div class="row tap" data-go="copy" style="margin-top:12px">Copiar IBAN <span>⧉</span></div>
@@ -267,6 +303,7 @@ function screen(b){
 }
 function toast(msg){const t=$("toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
 function render(){
+  if(step!==2) sheet=false;
   const b=BANKS[cur], st=steps(b);
   $("bName").textContent=b.n; $("bApp").textContent=b.app;
   $("stepList").innerHTML=st.map((x,i)=>`<div class="step ${i===step?'on':''}" data-s="${i}"><div class="num">${i+1}</div><p>${x}</p></div>`).join("");
@@ -279,8 +316,10 @@ function render(){
 $("scr").onclick=e=>{
   const t=e.target.closest(".tap"); if(!t) return;
   const go=t.dataset.go;
-  if(go==="next"){step=Math.min(step+1,3);render();}
-  else if(go==="back"){step=Math.max(step-1,1);render();}
+  if(go==="sheet"){sheet=true;render();}
+  else if(go==="close"){sheet=false;render();}
+  else if(go==="next"){sheet=false;step=Math.min(step+1,3);render();}
+  else if(go==="back"){sheet=false;step=Math.max(step-1,1);render();}
   else if(go==="copy"){copyText(DEMO_IBAN.replace(/ /g,""));toast("IBAN copiado (ejemplo).");}
   else if(go.startsWith("no:")){t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake");toast(go.slice(3));}
 };

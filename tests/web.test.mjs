@@ -23,6 +23,13 @@ test("la opción a pulsar existe en el menú de cada banco", () => {
   for (const b of BANKS) assert.ok(b.opts.includes(b.pick), `${b.n}: «${b.pick}» no está en opts`);
 });
 
+test("cada banco tiene color y una disposición válida", () => {
+  for (const b of BANKS) {
+    assert.match(b.color, /^#[0-9a-f]{6}$/i, `${b.n}: color`);
+    assert.ok(["lista", "botones", "puntos", "visible"].includes(b.layout), `${b.n}: layout «${b.layout}»`);
+  }
+});
+
 test("no hay bancos repetidos", () => {
   const names = BANKS.map((b) => b.n.toLowerCase());
   assert.equal(new Set(names).size, names.length);
